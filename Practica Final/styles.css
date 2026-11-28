@@ -1,0 +1,165 @@
+:root {
+    --bg: #0f172a;
+    --primary: #10b981;
+    --text: #f8fafc;
+    --card-bg: rgba(30, 41, 59, 0.95);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+/* LAYOUT: el body es una columna flex. El header toma su alto real y
+   la vista activa ocupa TODO el resto (sin números mágicos ni calc con dvh). */
+html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg); color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    height: 100vh;
+    height: 100dvh;           /* navegadores viejos ignoran esta línea y usan 100vh */
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+.app-header {
+    flex: 0 0 auto;
+    background: var(--bg); color: white;
+    padding: calc(15px + env(safe-area-inset-top)) 20px 15px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.logo-area h1 { font-size: 1.2rem; color: var(--primary); }
+.logo-area p { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+.bateria { font-size: 0.9rem; font-weight: bold; background: rgba(255,255,255,0.1); padding: 6px 10px; border-radius: 8px; }
+
+/* VISTAS */
+.vista { display: none; flex: 1 1 auto; min-height: 0; position: relative; }
+.vista.active { display: flex; flex-direction: column; }
+
+/* MAPA: ocupa todo el espacio de la vista */
+#map {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 200px;
+    z-index: 1;
+    background: #1e293b;      /* fondo oscuro mientras cargan los mosaicos */
+}
+/* Modo nocturno: el filtro se aplica SOLO a los mosaicos (no a todo el mapa).
+   Así los pines, popups y la línea de ruta conservan sus colores y no hace
+   falta "des-invertirlos", y el mapa rinde mucho mejor en celulares. */
+.leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+/* La atribución de OSM es obligatoria: la subimos para que no la tapen los botones */
+.leaflet-bottom { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.leaflet-control-attribution { background: rgba(15,23,42,0.8) !important; color: #94a3b8 !important; }
+.leaflet-control-attribution a { color: #6ee7b7 !important; }
+
+/* Panel GPS */
+.gps-panel {
+    position: absolute; top: 20px; left: 20px; z-index: 1000;
+    background: var(--card-bg); padding: 8px 12px; border-radius: 12px;
+    font-size: 0.8rem; font-weight: 600; color: var(--text);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+    max-width: calc(100% - 100px);
+}
+.gps-panel.bad { color: #ef4444; border-color: #ef4444; }
+.gps-panel.good { color: #10b981; border-color: #10b981; }
+
+.map-controls-top { position: absolute; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+.btn-gps {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1);
+    color: white; font-size: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+/* El contenedor de botones no bloquea el mapa; solo los botones reciben toques */
+.controles-mapa {
+    position: absolute; bottom: max(20px, env(safe-area-inset-bottom));
+    left: 0; width: 100%; display: flex; flex-direction: column; gap: 10px;
+    padding: 0 20px; z-index: 1000; pointer-events: none;
+}
+.controles-mapa .btn-flotante { pointer-events: auto; }
+.btn-flotante {
+    background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1);
+    color: white; padding: 16px; border-radius: 16px; font-weight: 700; font-size: 1rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 0.1s;
+}
+.btn-flotante:active { transform: scale(0.95); }
+.btn-flotante.primary { background: var(--primary); color: #000; border: none; }
+
+/* MODAL */
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: flex-end; z-index: 2000; }
+.modal.hidden { display: none; }
+.modal-content {
+    background: var(--card-bg); width: 100%; border-radius: 24px 24px 0 0;
+    padding: 15px 20px max(20px, env(safe-area-inset-bottom)) 20px;
+    display: flex; flex-direction: column; gap: 12px; animation: slideUp 0.3s ease;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    max-height: 100%; overflow-y: auto;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.drag-handle { width: 40px; height: 5px; background: #475569; border-radius: 5px; margin: 0 auto 10px auto; }
+.modal-content h2 { text-align: center; font-size: 1.2rem; color: var(--primary); }
+
+.foto-preview {
+    width: 100%; height: 140px; background: #1e293b; border: 2px dashed #475569;
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    color: #94a3b8; font-weight: 600; cursor: pointer; overflow: hidden; flex-shrink: 0;
+}
+.foto-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+input, textarea {
+    width: 100%; padding: 14px; border: 1px solid #334155; border-radius: 12px;
+    font-size: 1rem; font-family: inherit; background: #0f172a; color: white;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+.gps-info { font-size: 0.8rem; color: #94a3b8; text-align: center; font-family: monospace; }
+.modal-acciones { display: flex; gap: 10px; margin-top: 5px; }
+.btn-cancelar, .btn-guardar { flex: 1; padding: 15px; border: none; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+.btn-cancelar { background: #334155; color: white; }
+.btn-guardar { background: var(--primary); color: #000; }
+
+/* BITÁCORA */
+.header-bitacora { padding: 15px; background: var(--bg); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px; }
+.btn-volver { background: none; border: none; font-size: 1rem; font-weight: bold; color: var(--primary); cursor: pointer; }
+.lista-bitacora { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; padding-bottom: 160px; }
+
+.card-bitacora {
+    background: var(--card-bg); border-radius: 14px; padding: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2); border-left: 5px solid var(--primary);
+    border-right: 1px solid rgba(255,255,255,0.05);
+    flex-shrink: 0;
+}
+.card-bitacora.pendiente { border-left-color: #f59e0b; }
+.card-bitacora img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+.card-bitacora h3 { font-size: 1.1rem; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.badge { font-size: 0.65rem; padding: 3px 8px; border-radius: 10px; background: #064e3b; color: #6ee7b7; white-space: nowrap; }
+.badge.pendiente { background: #78350f; color: #fcd34d; }
+.card-bitacora p { font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px; }
+
+.sync-panel {
+    position: absolute; bottom: 0; left: 0; width: 100%; background: var(--card-bg);
+    padding: 15px 15px max(15px, env(safe-area-inset-bottom)) 15px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; flex-direction: column; gap: 10px; text-align: center;
+}
+.sync-panel p { font-size: 0.8rem; color: #94a3b8; }
+.btn-sync { background: #0284c7; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+
+/* TOAST */
+.toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+    background: #333; color: white; padding: 12px 24px; border-radius: 30px; font-weight: 600;
+    transition: 0.3s; z-index: 3000; opacity: 0; width: max-content; max-width: 90%; text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.error { background: #ef4444; }
