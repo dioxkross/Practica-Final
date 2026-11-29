@@ -1,6 +1,5 @@
-const CACHE_STATIC = 'ruta-segura-v13';
-const CACHE_MAP_TILES = 'ruta-segura-tiles-v13';
-const MAX_TILES = 1500; // límite para no llenar el almacenamiento del celular
+const CACHE_STATIC = 'ruta-segura-v12';
+const CACHE_MAP_TILES = 'ruta-segura-tiles-v12';
 
 const APP_SHELL = [
     './',
@@ -8,25 +7,15 @@ const APP_SHELL = [
     './styles.css',
     './app.js',
     './manifest.json',
-    './img/icono.png',
-    './img/icono-192.png',
+    './img/icono.png', // 🔥 Ruta corregida
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
 ];
 
-// Hosts externos que sí se guardan en caché (librería, fuentes)
-const HOSTS_CACHEABLES = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-
 self.addEventListener('install', (event) => {
     self.skipWaiting();
     event.waitUntil(
-        caches.open(CACHE_STATIC).then(cache =>
-            // Antes se usaba addAll(): si UN solo archivo fallaba (por ejemplo ./img/ con
-            // mayúsculas/minúsculas distintas en el servidor), TODA la instalación fallaba.
-            Promise.allSettled(APP_SHELL.map(url =>
-                fetch(url).then(res => { if (res.ok) return cache.put(url, res); })
-            ))
-        )
+        caches.open(CACHE_STATIC).then(cache => cache.addAll(APP_SHELL))
     );
 });
 
@@ -34,67 +23,41 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then(keys => Promise.all(
             keys.filter(k => k !== CACHE_STATIC && k !== CACHE_MAP_TILES).map(k => caches.delete(k))
-        )).then(() => self.clients.claim())
+        ))
     );
+    self.clients.claim();
 });
 
-async function recortarCache(nombre, max) {
-    const cache = await caches.open(nombre);
-    const keys = await cache.keys();
-    if (keys.length > max) {
-        await Promise.all(keys.slice(0, keys.length - max).map(k => cache.delete(k)));
-    }
-}
-
 self.addEventListener('fetch', (event) => {
-    const req = event.request;
-    if (req.method !== 'GET') return;
+    if (event.request.method !== 'GET') return;
+    const url = new URL(event.request.url);
 
-    const url = new URL(req.url);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-
-    // 1) Mosaicos del mapa: caché primero, red de respaldo
-    if (url.hostname.endsWith('tile.openstreetmap.org')) {
+    // Guardar mapa offline
+    if (url.hostname.includes('tile.openstreetmap.org')) {
         event.respondWith(
-            caches.match(req).then(cached => {
+            caches.match(event.request).then(cached => {
                 if (cached) return cached;
-                return fetch(req).then(net => {
-                    // Antes: cualquier respuesta con status != 200 se convertía en 404,
-                    // lo que podía dejar el mapa en blanco. Ahora se entrega tal cual
-                    // y solo se guarda lo que sea válido.
-                    if (net && net.ok) {
-                        const copia = net.clone();
-                        caches.open(CACHE_MAP_TILES).then(c => c.put(req, copia)).then(() => recortarCache(CACHE_MAP_TILES, MAX_TILES));
-                    }
-                    return net;
+                return fetch(event.request).then(net => {
+                    if (!net || net.status !== 200) return new Response('', { status: 404 });
+                    return caches.open(CACHE_MAP_TILES).then(cache => {
+                        cache.put(event.request, net.clone());
+                        return net;
+                    });
                 }).catch(() => new Response('', { status: 404 }));
             })
         );
         return;
     }
 
-    // 2) Otros dominios (API del clima, etc.): no se interceptan
-    if (url.origin !== self.location.origin && !HOSTS_CACHEABLES.includes(url.hostname)) return;
-
-    // 3) App y librerías: red primero, caché de respaldo
+    // Red primero, caché de respaldo
     event.respondWith(
-        fetch(req)
+        fetch(event.request)
             .then(net => {
-                if (net && (net.ok || net.type === 'opaque')) {
-                    const copia = net.clone();
-                    caches.open(CACHE_STATIC).then(c => c.put(req, copia));
-                }
-                return net;
+                return caches.open(CACHE_STATIC).then(cache => {
+                    cache.put(event.request, net.clone());
+                    return net;
+                });
             })
-            .catch(async () => {
-                const cached = await caches.match(req);
-                if (cached) return cached;
-                // Antes se devolvía "undefined" aquí y el navegador lanzaba error
-                if (req.mode === 'navigate') {
-                    const index = await caches.match('./index.html');
-                    if (index) return index;
-                }
-                return Response.error();
-            })
+            .catch(() => caches.match(event.request))
     );
 });

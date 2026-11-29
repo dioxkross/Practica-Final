@@ -2,27 +2,25 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
     <title>Ruta Segura</title>
-
-    <!-- OpenStreetMap exige que se envíe el Referer al pedir los mosaicos -->
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
-
-    <!-- PWA -->
+    
+      <!-- 🔥 PWA: ICONO Y MANIFEST -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0f172a" />
+    <!-- Apuntamos a la carpeta img -->
     <link rel="icon" type="image/png" href="./img/icono.png" />
     <link rel="apple-touch-icon" href="./img/icono.png" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
 
-    <!-- Fuentes e iconos -->
+    <!-- Fuentes e Iconos -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 
     <!-- Leaflet (OpenStreetMap) -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <link rel="stylesheet" href="styles.css" />
 </head>
@@ -38,22 +36,22 @@
 
     <main id="vista-mapa" class="vista active">
         <div id="map"></div>
-
+        
         <div class="gps-panel" id="gps-panel">
             <span id="gps-precision">🎯 Buscando señal...</span>
         </div>
 
         <div class="map-controls-top">
-            <button type="button" class="btn-gps" onclick="centrarGPS()" aria-label="Centrar en mi ubicación">
+            <button class="btn-gps" onclick="centrarGPS()">
                 <span class="material-icons-round">my_location</span>
             </button>
         </div>
 
         <div class="controles-mapa">
-            <button type="button" class="btn-flotante primary" onclick="abrirModalPunto()">
+            <button class="btn-flotante primary" onclick="abrirModalPunto()">
                 <span class="material-icons-round">add_location_alt</span> Registrar Punto
             </button>
-            <button type="button" class="btn-flotante" onclick="cambiarVista('vista-bitacora')">
+            <button class="btn-flotante" onclick="cambiarVista('vista-bitacora')">
                 <span class="material-icons-round">menu_book</span> Ver Bitácora
             </button>
         </div>
@@ -61,15 +59,15 @@
 
     <main id="vista-bitacora" class="vista">
         <div class="header-bitacora">
-            <button type="button" class="btn-volver" onclick="cambiarVista('vista-mapa')">← Volver al Mapa</button>
+            <button class="btn-volver" onclick="cambiarVista('vista-mapa')">← Volver al Mapa</button>
             <h2>📖 Bitácora</h2>
         </div>
-
+        
         <div id="lista-bitacora" class="lista-bitacora"></div>
 
         <div class="sync-panel">
             <p id="sync-status">Todos los datos guardados localmente.</p>
-            <button type="button" class="btn-sync" onclick="sincronizarDatos()">☁️ Sincronizar Datos</button>
+            <button class="btn-sync" onclick="sincronizarDatos()">☁️ Sincronizar Datos</button>
         </div>
     </main>
 
@@ -78,21 +76,21 @@
         <div class="modal-content">
             <div class="drag-handle"></div>
             <h2>📍 Nuevo Punto</h2>
-
+            
             <div class="foto-preview" onclick="document.getElementById('input-foto').click()">
                 <span id="foto-texto">📸 Tomar Foto de Evidencia</span>
-                <img id="foto-img" style="display:none;" alt="Evidencia" />
+                <img id="foto-img" style="display:none;" alt="Evidencia">
             </div>
-            <input type="file" id="input-foto" accept="image/*" capture="environment" hidden />
+            <input type="file" id="input-foto" accept="image/*" capture="environment" hidden>
 
             <input type="text" id="titulo-punto" placeholder="Nombre del lugar (Ej. Mirador)" />
             <textarea id="desc-punto" placeholder="Notas o advertencias..." rows="2"></textarea>
-
+            
             <p class="gps-info">GPS: <span id="gps-punto">--</span></p>
 
             <div class="modal-acciones">
-                <button type="button" class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
-                <button type="button" class="btn-guardar" onclick="guardarPunto()">Guardar Punto</button>
+                <button class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+                <button class="btn-guardar" onclick="guardarPunto()">Guardar Punto</button>
             </div>
         </div>
     </div>
@@ -103,7 +101,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW no registrado:', err));
+                navigator.serviceWorker.register('./sw.js');
             });
         }
     </script>
