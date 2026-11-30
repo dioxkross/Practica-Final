@@ -1,0 +1,17 @@
+{
+  "name": "Ruta Segura - Senderismo",
+  "short_name": "Ruta Segura",
+  "description": "Registro de puntos de interés en montaña con GPS real y mapa offline",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es",
+  "icons": [
+    { "src": "./img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./img/icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./img/icono.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

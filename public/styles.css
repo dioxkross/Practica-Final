@@ -1,0 +1,347 @@
+/* ==========================================================
+   RUTA SEGURA · tema HUD futurista
+   Base tinta-violeta, trazos ion (cian), plasma (violeta),
+   ámbar para pendientes, rosa para alertas.
+   ========================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #070b1a;
+    --bg-2: #0c1430;
+    --panel: rgba(10, 17, 40, 0.74);
+    --ion: #5cf2ff;
+    --plasma: #8b5cff;
+    --amber: #ffb547;
+    --rose: #ff4d7e;
+    --text: #e8f1ff;
+    --muted: #8195b8;
+    --line: rgba(92, 242, 255, 0.28);
+
+    /* alias por compatibilidad con estilos en línea del JS */
+    --primary: var(--ion);
+    --card-bg: var(--panel);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Chakra Petch', 'Inter', sans-serif; }
+
+/* ---------- LAYOUT BASE (no tocar: mantiene el mapa visible) ---------- */
+html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(120% 60% at 50% -10%, #14235a 0%, var(--bg) 62%);
+}
+
+/* ---------- MARCOS HUD: esquinas luminosas dibujadas con degradados ---------- */
+.gps-panel, .btn-flotante, .card-bitacora, .modal-content {
+    --b: var(--ion);
+    background-image:
+        linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)),
+        linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)),
+        linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)),
+        linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b));
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px, 12px 2px, 2px 12px;
+    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+
+/* ---------- HEADER ---------- */
+.app-header {
+    flex: 0 0 auto;
+    position: relative;
+    background: rgba(7, 11, 26, 0.88);
+    backdrop-filter: blur(14px);
+    padding: calc(14px + env(safe-area-inset-top)) 20px 14px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 1000;
+}
+/* línea de luz inferior */
+.app-header::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ion) 30%, var(--plasma) 70%, transparent);
+    box-shadow: 0 0 12px rgba(92, 242, 255, 0.6);
+}
+.logo-area h1 {
+    font-size: 1.25rem; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--ion);
+    text-shadow: 0 0 14px rgba(92, 242, 255, 0.55);
+}
+.logo-area p { font-size: 0.74rem; color: var(--muted); margin-top: 2px; letter-spacing: 0.04em; }
+.bateria {
+    font-size: 0.85rem; font-weight: 600; color: var(--text);
+    padding: 6px 12px; border-radius: 4px;
+    background: rgba(92, 242, 255, 0.07);
+    border: 1px solid var(--line);
+}
+
+/* ---------- VISTAS ---------- */
+.vista { display: none; flex: 1 1 auto; min-height: 0; position: relative; }
+.vista.active { display: flex; flex-direction: column; }
+
+/* ---------- MAPA ---------- */
+#map {
+    flex: 1 1 auto; width: 100%; min-height: 200px; z-index: 1;
+    background: #0a1128;
+}
+/* mosaicos en modo nocturno, con matiz frío */
+.leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) saturate(0.75) brightness(0.82) contrast(1.15);
+}
+/* viñeta y tinte sobre el mapa (no bloquea toques) */
+#vista-mapa::after {
+    content: ""; position: absolute; inset: 0; z-index: 500; pointer-events: none;
+    background:
+        radial-gradient(ellipse at center, transparent 55%, rgba(7, 11, 26, 0.75) 100%),
+        linear-gradient(160deg, rgba(92, 242, 255, 0.05), rgba(139, 92, 255, 0.08));
+}
+/* atribución de OSM (obligatoria) por encima de los botones */
+.leaflet-bottom { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.leaflet-control-attribution {
+    background: rgba(7, 11, 26, 0.8) !important; color: var(--muted) !important;
+    font-size: 10px !important; border-top-left-radius: 4px;
+}
+.leaflet-control-attribution a { color: var(--ion) !important; }
+
+/* tu ubicación: baliza con pulso de radar */
+.custom-marker > div {
+    background: var(--ion) !important;
+    border: 3px solid #03141c !important;
+    animation: radar 2.2s ease-out infinite;
+}
+@keyframes radar {
+    0%   { box-shadow: 0 0 0 2px var(--ion), 0 0 0 0 rgba(92, 242, 255, 0.65); }
+    100% { box-shadow: 0 0 0 2px var(--ion), 0 0 0 26px rgba(92, 242, 255, 0); }
+}
+/* rastro con brillo */
+.leaflet-overlay-pane path {
+    stroke: var(--ion);
+    filter: drop-shadow(0 0 4px rgba(92, 242, 255, 0.9));
+}
+
+/* popups */
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: rgba(10, 17, 40, 0.96); color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 0 20px rgba(92, 242, 255, 0.25);
+}
+.leaflet-popup-content { font-size: 0.9rem; line-height: 1.4; }
+.leaflet-popup-content strong { color: var(--ion); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+
+/* ---------- PANEL GPS ---------- */
+.gps-panel {
+    position: absolute; top: 20px; left: 20px; z-index: 1000;
+    background-color: var(--panel);
+    backdrop-filter: blur(12px);
+    padding: 9px 14px; border-radius: 4px;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.03em; color: var(--text);
+    border: 1px solid var(--line);
+    box-shadow: 0 0 18px rgba(92, 242, 255, 0.12);
+    max-width: calc(100% - 100px);
+}
+.gps-panel.good { --b: var(--ion); color: var(--ion); border-color: var(--line); }
+.gps-panel.bad  { --b: var(--rose); color: var(--rose); border-color: rgba(255, 77, 126, 0.5); box-shadow: 0 0 18px rgba(255, 77, 126, 0.2); }
+
+.map-controls-top { position: absolute; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+.btn-gps {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--ion); color: var(--ion); font-size: 1.5rem;
+    box-shadow: 0 0 16px rgba(92, 242, 255, 0.35), inset 0 0 12px rgba(92, 242, 255, 0.12);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn-gps:active { transform: scale(0.92); box-shadow: 0 0 26px rgba(92, 242, 255, 0.7); }
+
+/* ---------- BOTONES FLOTANTES ---------- */
+.controles-mapa {
+    position: absolute; bottom: max(20px, env(safe-area-inset-bottom));
+    left: 0; width: 100%; display: flex; flex-direction: column; gap: 10px;
+    padding: 0 20px; z-index: 1000; pointer-events: none;
+}
+.controles-mapa .btn-flotante { pointer-events: auto; }
+.btn-flotante {
+    background-color: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--line); color: var(--text);
+    padding: 16px; border-radius: 4px;
+    font-weight: 600; font-size: 1rem; letter-spacing: 0.05em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.1s, box-shadow 0.15s;
+}
+.btn-flotante:active { transform: scale(0.97); }
+/* el botón principal es lo que más brilla */
+.btn-flotante.primary {
+    background-image: none;
+    background-color: var(--ion); color: #03141c; border: none; font-weight: 700;
+    box-shadow: 0 0 28px rgba(92, 242, 255, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.btn-flotante.primary:active { box-shadow: 0 0 40px rgba(92, 242, 255, 0.8); }
+
+/* ---------- MODAL ---------- */
+.modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(3, 6, 16, 0.78); backdrop-filter: blur(6px);
+    display: flex; align-items: flex-end; z-index: 2000;
+}
+.modal.hidden { display: none; }
+.modal-content {
+    background-color: rgba(10, 17, 40, 0.96);
+    width: 100%; border-radius: 10px 10px 0 0;
+    padding: 15px 20px max(20px, env(safe-area-inset-bottom)) 20px;
+    display: flex; flex-direction: column; gap: 12px; animation: slideUp 0.3s ease;
+    border-top: 1px solid var(--ion);
+    box-shadow: 0 -10px 40px rgba(92, 242, 255, 0.18);
+    max-height: 100%; overflow-y: auto;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.drag-handle { width: 44px; height: 4px; background: var(--ion); opacity: 0.6; border-radius: 4px; margin: 0 auto 8px auto; box-shadow: 0 0 10px var(--ion); }
+.modal-content h2 { text-align: center; font-size: 1.2rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ion); text-shadow: 0 0 12px rgba(92, 242, 255, 0.5); }
+
+.foto-preview {
+    width: 100%; height: 140px; flex-shrink: 0;
+    background: rgba(92, 242, 255, 0.04);
+    border: 1px dashed rgba(92, 242, 255, 0.5);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-weight: 600; cursor: pointer; overflow: hidden;
+    transition: border-color 0.15s, background 0.15s;
+}
+.foto-preview:hover { border-color: var(--ion); background: rgba(92, 242, 255, 0.09); }
+.foto-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+input, textarea {
+    width: 100%; padding: 14px; font-size: 1rem; color: var(--text);
+    background: rgba(3, 8, 22, 0.8);
+    border: 1px solid rgba(92, 242, 255, 0.2); border-bottom: 2px solid rgba(92, 242, 255, 0.5);
+    border-radius: 4px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+input::placeholder, textarea::placeholder { color: #566a8c; }
+input:focus, textarea:focus {
+    outline: none; border-color: var(--ion);
+    box-shadow: 0 4px 18px rgba(92, 242, 255, 0.25);
+}
+
+.gps-info { font-size: 0.8rem; color: var(--muted); text-align: center; }
+.gps-info span { color: var(--ion); font-family: 'Courier New', monospace; letter-spacing: 0.03em; }
+
+.modal-acciones { display: flex; gap: 10px; margin-top: 5px; }
+.btn-cancelar, .btn-guardar {
+    flex: 1; padding: 15px; border-radius: 4px; font-weight: 700; font-size: 1rem;
+    letter-spacing: 0.05em; cursor: pointer; transition: transform 0.1s, box-shadow 0.15s;
+}
+.btn-cancelar { background: transparent; color: var(--muted); border: 1px solid rgba(129, 149, 184, 0.5); }
+.btn-guardar { background: var(--ion); color: #03141c; border: none; box-shadow: 0 0 22px rgba(92, 242, 255, 0.4); }
+.btn-cancelar:active, .btn-guardar:active { transform: scale(0.96); }
+
+/* ---------- BITÁCORA ---------- */
+#vista-bitacora {
+    background-image:
+        linear-gradient(rgba(92, 242, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 242, 255, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+.header-bitacora {
+    padding: 14px 15px; background: rgba(7, 11, 26, 0.85);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 15px;
+}
+.header-bitacora h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.05em; }
+.btn-volver {
+    background: none; border: 1px solid var(--line); border-radius: 4px;
+    padding: 8px 12px; font-size: 0.9rem; font-weight: 600; color: var(--ion); cursor: pointer;
+}
+.btn-volver:active { background: rgba(92, 242, 255, 0.12); }
+
+.lista-bitacora {
+    flex: 1; overflow-y: auto; padding: 15px;
+    display: flex; flex-direction: column; gap: 16px; padding-bottom: 240px;
+}
+
+.card-bitacora {
+    background-color: rgba(10, 17, 40, 0.8); backdrop-filter: blur(8px);
+    border-radius: 4px; padding: 15px; flex-shrink: 0;
+    border: 1px solid rgba(92, 242, 255, 0.18);
+    border-left: 3px solid var(--ion);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+.card-bitacora.pendiente { --b: var(--amber); border-left-color: var(--amber); }
+.card-bitacora img { width: 100%; height: 140px; object-fit: cover; border-radius: 4px; margin-bottom: 10px; border: 1px solid var(--line); }
+/* tarjeta sin foto (el bloque con emoji que genera el JS) */
+.card-bitacora > div {
+    background: rgba(92, 242, 255, 0.05) !important;
+    border: 1px dashed rgba(92, 242, 255, 0.3); border-radius: 4px !important;
+}
+.card-bitacora h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card-bitacora p { font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+
+.badge {
+    font-size: 0.65rem; font-weight: 600; padding: 3px 8px; border-radius: 3px; white-space: nowrap;
+    color: var(--ion); background: rgba(92, 242, 255, 0.1); border: 1px solid rgba(92, 242, 255, 0.4);
+}
+.badge.pendiente { color: var(--amber); background: rgba(255, 181, 71, 0.1); border-color: rgba(255, 181, 71, 0.45); }
+
+.sync-panel {
+    position: absolute; bottom: 0; left: 0; width: 100%;
+    background: rgba(7, 11, 26, 0.92); backdrop-filter: blur(14px);
+    padding: 15px 15px max(15px, env(safe-area-inset-bottom)) 15px;
+    border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 10px; text-align: center;
+}
+.sync-panel p { font-size: 0.8rem; color: var(--muted); }
+.btn-sync {
+    background: transparent; color: var(--plasma); border: 1px solid var(--plasma);
+    padding: 15px; border-radius: 4px; font-weight: 700; font-size: 1rem; letter-spacing: 0.05em; cursor: pointer;
+    box-shadow: 0 0 18px rgba(139, 92, 255, 0.3), inset 0 0 14px rgba(139, 92, 255, 0.12);
+    transition: transform 0.1s, background 0.15s;
+}
+.btn-sync:active { transform: scale(0.97); background: rgba(139, 92, 255, 0.18); }
+
+/* ---------- TOAST ---------- */
+.toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+    background: rgba(10, 17, 40, 0.96); color: var(--text);
+    border: 1px solid var(--ion); border-radius: 4px;
+    box-shadow: 0 0 22px rgba(92, 242, 255, 0.35);
+    padding: 12px 22px; font-weight: 600; letter-spacing: 0.03em;
+    transition: 0.3s; z-index: 3000; opacity: 0; width: max-content; max-width: 90%; text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.error { border-color: var(--rose); color: var(--rose); box-shadow: 0 0 22px rgba(255, 77, 126, 0.4); }
+
+/* ---------- ACCESIBILIDAD ---------- */
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--ion); outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .custom-marker > div { animation: none; box-shadow: 0 0 0 2px var(--ion), 0 0 14px rgba(92, 242, 255, 0.7); }
+    .modal-content { animation: none; }
+    * { transition: none !important; }
+}
+
+/* ---------- CÓDIGO DE SINCRONIZACIÓN ---------- */
+.codigo-sync {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.85rem; color: var(--muted);
+}
+.codigo-sync strong {
+    color: var(--ion); font-family: 'Courier New', monospace; font-size: 1rem; letter-spacing: 0.12em;
+    padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: rgba(92, 242, 255, 0.06);
+}
+.codigo-sync button {
+    background: none; border: 1px solid var(--line); border-radius: 4px; color: var(--ion);
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+}
+.codigo-sync button:active { background: rgba(92, 242, 255, 0.14); }
+.btn-sync:disabled { opacity: 0.5; cursor: wait; }
