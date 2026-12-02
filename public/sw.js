@@ -1,5 +1,5 @@
-const CACHE_STATIC = 'ruta-segura-v14';
-const CACHE_MAP_TILES = 'ruta-segura-tiles-v14';
+const CACHE_STATIC = 'ruta-segura-v15';
+const CACHE_MAP_TILES = 'ruta-segura-tiles-v15';
 const MAX_TILES = 1500; // límite para no llenar el almacenamiento del celular
 
 const APP_SHELL = [

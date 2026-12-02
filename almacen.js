@@ -38,6 +38,8 @@ function crearPostgres(urlConexion) {
                     creado      TIMESTAMPTZ NOT NULL DEFAULT now(),
                     PRIMARY KEY (codigo, id)
                 )`);
+            await pool.query("ALTER TABLE puntos ADD COLUMN IF NOT EXISTS actualizado TIMESTAMPTZ");
+            await pool.query("ALTER TABLE puntos ADD COLUMN IF NOT EXISTS eliminado BOOLEAN NOT NULL DEFAULT false");
         },
         async guardarPuntos(codigo, puntos) {
             const client = await pool.connect();
@@ -46,10 +48,12 @@ function crearPostgres(urlConexion) {
                 await client.query("BEGIN");
                 for (const p of puntos) {
                     const r = await client.query(
-                        `INSERT INTO puntos (codigo,id,nombre,descripcion,icono,lat,lng,fecha,foto)
-                         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-                         ON CONFLICT (codigo,id) DO NOTHING`,
-                        [codigo, p.id, p.nombre, p.descripcion, p.icono, p.lat, p.lng, p.fecha, p.foto]
+                        `INSERT INTO puntos (codigo,id,nombre,descripcion,icono,lat,lng,fecha,foto,actualizado,eliminado)
+                         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+                         ON CONFLICT (codigo,id) DO UPDATE SET nombre=EXCLUDED.nombre, descripcion=EXCLUDED.descripcion,
+                             icono=EXCLUDED.icono, foto=EXCLUDED.foto, actualizado=EXCLUDED.actualizado, eliminado=EXCLUDED.eliminado
+                         WHERE COALESCE(puntos.actualizado, puntos.fecha) < EXCLUDED.actualizado`,
+                        [codigo, p.id, p.nombre, p.descripcion, p.icono, p.lat, p.lng, p.fecha, p.foto, p.actualizado, p.eliminado]
                     );
                     nuevos += r.rowCount;
                 }
@@ -64,9 +68,10 @@ function crearPostgres(urlConexion) {
         },
         async listarPuntos(codigo) {
             const r = await pool.query(
-                `SELECT id,nombre,descripcion,icono,lat,lng,fecha,foto
+                `SELECT id,nombre,descripcion,icono,lat,lng,fecha,foto,
+                        COALESCE(actualizado,fecha) AS actualizado, eliminado
                  FROM puntos WHERE codigo=$1 ORDER BY fecha ASC`, [codigo]);
-            return r.rows.map(f => ({ ...f, fecha: new Date(f.fecha).toISOString() }));
+            return r.rows.map(f => ({ ...f, fecha: new Date(f.fecha).toISOString(), actualizado: new Date(f.actualizado).toISOString() }));
         }
     };
 }
@@ -95,10 +100,11 @@ function crearArchivo(carpeta) {
         },
         async guardarPuntos(codigo, puntos) {
             const lista = datos[codigo] || (datos[codigo] = []);
-            const existentes = new Set(lista.map(p => p.id));
             let nuevos = 0;
             for (const p of puntos) {
-                if (!existentes.has(p.id)) { lista.push(p); existentes.add(p.id); nuevos++; }
+                const i = lista.findIndex(x => x.id === p.id);
+                if (i < 0) { lista.push(p); nuevos++; }
+                else if ((lista[i].actualizado || lista[i].fecha) < p.actualizado) { lista[i] = p; nuevos++; }
             }
             if (nuevos) await persistir();
             return nuevos;

@@ -31,9 +31,9 @@
     <header class="app-header">
         <div class="logo-area">
             <h1>⛰️ Ruta Segura</h1>
-            <p id="status-conexion">🟢 GPS Activo</p>
+            <p id="status-conexion" onclick="abrirClima()" style="cursor:pointer">🟢 GPS Activo</p>
         </div>
-        <div class="bateria" id="bateria-status">🔋 --%</div>
+        <div class="header-der"><button type="button" id="btn-tema" class="btn-tema" onclick="cambiarModoTema()" aria-label="Cambiar tema">🌓</button><div class="bateria" id="bateria-status">🔋 --%</div></div>
     </header>
 
     <main id="vista-mapa" class="vista active">
@@ -42,6 +42,8 @@
         <div class="gps-panel" id="gps-panel">
             <span id="gps-precision">🎯 Buscando señal...</span>
         </div>
+
+        <div id="hud-ruta" class="hud-ruta hidden"></div>
 
         <div class="map-controls-top">
             <button type="button" class="btn-gps" onclick="centrarGPS()" aria-label="Centrar en mi ubicación">
@@ -53,6 +55,8 @@
             <button type="button" class="btn-flotante primary" onclick="abrirModalPunto()">
                 <span class="material-icons-round">add_location_alt</span> Registrar Punto
             </button>
+            <button type="button" class="btn-flotante sos" onclick="abrirSOS()">🆘 SOS</button>
+            <button type="button" class="btn-flotante" id="btn-grabar" onclick="alternarGrabacion()">⏺️ Grabar ruta</button>
             <button type="button" class="btn-flotante" onclick="cambiarVista('vista-bitacora')">
                 <span class="material-icons-round">menu_book</span> Ver Bitácora
             </button>
@@ -83,7 +87,7 @@
     <div id="modal-punto" class="modal hidden">
         <div class="modal-content">
             <div class="drag-handle"></div>
-            <h2>📍 Nuevo Punto</h2>
+            <h2 id="modal-titulo">📍 Nuevo Punto</h2>
 
             <div class="foto-preview" onclick="document.getElementById('input-foto').click()">
                 <span id="foto-texto">📸 Tomar Foto de Evidencia</span>
@@ -91,6 +95,7 @@
             </div>
             <input type="file" id="input-foto" accept="image/*" capture="environment" hidden />
 
+            <div id="selector-icono" class="selector-icono"></div>
             <input type="text" id="titulo-punto" placeholder="Nombre del lugar (Ej. Mirador)" />
             <textarea id="desc-punto" placeholder="Notas o advertencias..." rows="2"></textarea>
 
@@ -100,6 +105,34 @@
                 <button type="button" class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
                 <button type="button" class="btn-guardar" onclick="guardarPunto()">Guardar Punto</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CLIMA -->
+    <div id="modal-clima" class="modal hidden">
+        <div class="modal-content">
+            <div class="drag-handle"></div>
+            <h2>🌦️ Clima y luz</h2>
+            <div id="clima-detalle"></div>
+            <div class="modal-acciones"><button type="button" class="btn-cancelar" onclick="this.closest('.modal').classList.add('hidden')">Cerrar</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: SOS -->
+    <div id="modal-sos" class="modal hidden">
+        <div class="modal-content">
+            <div class="drag-handle"></div>
+            <h2>🆘 Pedir ayuda</h2>
+            <input type="tel" id="sos-contacto" placeholder="Contacto con lada (ej. 528112345678)" />
+            <textarea id="sos-mensaje" rows="5"></textarea>
+            <div class="sos-botones">
+                <button type="button" onclick="enviarSOS('wa')">WhatsApp</button>
+                <button type="button" onclick="enviarSOS('sms')">SMS</button>
+                <button type="button" onclick="enviarSOS('share')">Compartir…</button>
+                <button type="button" onclick="enviarSOS('marcar')">📌 Marcar punto SOS</button>
+                <a href="tel:911" class="llamar">📞 Llamar al 911</a>
+            </div>
+            <div class="modal-acciones"><button type="button" class="btn-cancelar" onclick="this.closest('.modal').classList.add('hidden')">Cerrar</button></div>
         </div>
     </div>
 

@@ -420,3 +420,28 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     .card-bitacora { transition: transform 0.15s, box-shadow 0.15s; }
     .card-bitacora:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(92, 242, 255, 0.15); }
 }
+/* ---------- Tema según la hora (data-tema en <html>; "noche" = tema base) ---------- */
+html[data-tema] body { background: radial-gradient(120% 60% at 50% -10%, var(--bg-2) 0%, var(--bg) 62%); transition: background .6s; }
+html[data-tema="dia"] { --bg:#eef4ff; --bg-2:#d9e6fb; --panel:rgba(255,255,255,.88); --ion:#0a7ea4; --plasma:#6d3fe0; --amber:#b85f00; --rose:#d6245a; --text:#10203f; --muted:#4b5d7e; --line:rgba(10,126,164,.4); }
+html[data-tema="alba"], html[data-tema="ocaso"] { --bg:#1c0f1f; --bg-2:#4a2140; --panel:rgba(42,20,38,.78); --ion:#ffb06b; --plasma:#ff6b9a; --text:#fff1e6; --muted:#c9a4a0; --line:rgba(255,176,107,.38); }
+html[data-tema="dia"] .btn-guardar, html[data-tema="dia"] .btn-flotante.primary { color:#fff; }
+html[data-tema="noche"] .leaflet-tile-pane, html[data-tema="ocaso"] .leaflet-tile-pane { filter: brightness(.72) saturate(.85); }
+
+/* ---------- Nuevas funciones ---------- */
+.header-der { display:flex; align-items:center; gap:10px; }
+.btn-tema { background:transparent; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:4px 8px; font-size:1rem; }
+.controles-mapa { flex-wrap: wrap; justify-content: center; }
+.btn-flotante.sos { border-color: var(--rose); color: var(--rose); }
+.hud-ruta { position:absolute; top:70px; left:50%; transform:translateX(-50%); z-index:500; background:var(--panel); color:var(--rose);
+    border:1px solid var(--rose); border-radius:8px; padding:6px 12px; font-weight:700; font-size:.9rem; }
+.hud-ruta.hidden { display:none; }
+.selector-icono { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+.selector-icono button { font-size:1.4rem; background:transparent; border:1px solid var(--line); border-radius:8px; padding:4px 8px; }
+.selector-icono button.sel { border-color:var(--ion); box-shadow:0 0 12px var(--line); }
+.acciones-card { display:flex; gap:8px; margin-top:8px; }
+.acciones-card button { flex:1; background:transparent; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; }
+.acciones-card .borrar { color:var(--rose); border-color:var(--rose); }
+.sos-botones { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.sos-botones button, .sos-botones a { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; text-align:center; text-decoration:none; font-size:.9rem; }
+.sos-botones .llamar { grid-column:1/-1; border-color:var(--rose); color:var(--rose); font-weight:700; }
+#clima-detalle p { margin-bottom:8px; font-size:.95rem; }

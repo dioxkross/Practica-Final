@@ -36,7 +36,13 @@ function limpiarPunto(p) {
 
     const icono = ICONOS.includes(p.icono) ? p.icono : "vista";
 
-    return { id, nombre, descripcion, icono, lat, lng, fecha: fecha.toISOString(), foto };
+    // Edición y borrado: gana la versión con "actualizado" más reciente; borrar = marcar eliminado
+    const actualizado = p.actualizado ? new Date(p.actualizado) : fecha;
+    if (Number.isNaN(actualizado.getTime())) return null;
+    const eliminado = p.eliminado === true;
+    if (eliminado) foto = null;
+
+    return { id, nombre, descripcion, icono, lat, lng, fecha: fecha.toISOString(), foto, actualizado: actualizado.toISOString(), eliminado };
 }
 
 module.exports = { codigoValido, limpiarPunto, ICONOS };

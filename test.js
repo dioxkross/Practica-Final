@@ -10,7 +10,7 @@ const base = { id: "abc123", nombre: " Mirador ", descripcion: "Cuidado", icono:
 
 (async () => {
     // ----- validación -----
-    assert.deepStrictEqual(Object.keys(limpiarPunto(base)).sort(), ["descripcion","fecha","foto","icono","id","lat","lng","nombre"]);
+    assert.deepStrictEqual(Object.keys(limpiarPunto(base)).sort(), ["actualizado","descripcion","eliminado","fecha","foto","icono","id","lat","lng","nombre"]);
     assert.strictEqual(limpiarPunto(base).nombre, "Mirador");
     assert.strictEqual(limpiarPunto({ ...base, id: 1732790000000 }).id, "1732790000000");   // ids numéricos antiguos
     assert.strictEqual(limpiarPunto({ ...base, icono: "hack" }).icono, "vista");
@@ -43,6 +43,16 @@ const base = { id: "abc123", nombre: " Mirador ", descripcion: "Cuidado", icono:
     const lista = await al.listarPuntos("CODIGO0001");
     assert.deepStrictEqual(lista.map(p => p.id), ["def456", "abc123"]);            // ordenado por fecha
     assert.strictEqual((await al.listarPuntos("NOEXISTE00")).length, 0);
+
+    // ----- editar y borrar -----
+    const editado = limpiarPunto({ ...base, nombre: "Mirador 2", actualizado: "2026-12-01T00:00:00Z" });
+    assert.strictEqual(await al.guardarPuntos("CODIGO0001", [editado]), 1);
+    assert.strictEqual(await al.guardarPuntos("CODIGO0001", [p1]), 0);              // una versión vieja no pisa la nueva
+    const borrado = limpiarPunto({ ...base, actualizado: "2026-12-02T00:00:00Z", eliminado: true, foto: "data:image/png;base64,AAAA" });
+    assert.strictEqual(borrado.foto, null);
+    assert.strictEqual(await al.guardarPuntos("CODIGO0001", [borrado]), 1);
+    const tras = (await al.listarPuntos("CODIGO0001")).find(p => p.id === "abc123");
+    assert.strictEqual(tras.eliminado, true);
 
     // persiste en disco y se recarga
     const al2 = crearAlmacen({}, dir);
