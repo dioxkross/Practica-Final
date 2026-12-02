@@ -430,7 +430,6 @@ html[data-tema="noche"] .leaflet-tile-pane, html[data-tema="ocaso"] .leaflet-til
 /* ---------- Nuevas funciones ---------- */
 .header-der { display:flex; align-items:center; gap:10px; }
 .btn-tema { background:transparent; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:4px 8px; font-size:1rem; }
-.controles-mapa { flex-wrap: wrap; justify-content: center; }
 .btn-flotante.sos { border-color: var(--rose); color: var(--rose); }
 .hud-ruta { position:absolute; top:70px; left:50%; transform:translateX(-50%); z-index:500; background:var(--panel); color:var(--rose);
     border:1px solid var(--rose); border-radius:8px; padding:6px 12px; font-weight:700; font-size:.9rem; }
@@ -445,3 +444,22 @@ html[data-tema="noche"] .leaflet-tile-pane, html[data-tema="ocaso"] .leaflet-til
 .sos-botones button, .sos-botones a { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; text-align:center; text-decoration:none; font-size:.9rem; }
 .sos-botones .llamar { grid-column:1/-1; border-color:var(--rose); color:var(--rose); font-weight:700; }
 #clima-detalle p { margin-bottom:8px; font-size:.95rem; }
+
+/* ---------- Botones compactos: así se ve más mapa ---------- */
+.controles-mapa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px; }
+.controles-mapa .btn-flotante { padding: 9px 4px; font-size: 0.78rem; letter-spacing: 0; gap: 5px; border-radius: 6px; }
+.controles-mapa .btn-flotante .material-icons-round { font-size: 18px; }
+.controles-mapa .btn-flotante.primary { grid-column: 1 / -1; padding: 10px; font-size: 0.9rem; }
+
+/* ---------- Ventanas (SOS, clima, nuevo punto): colores según el tema, siempre legibles ---------- */
+:root { --modal-bg: rgba(10, 17, 40, 0.97); --input-bg: rgba(3, 8, 22, 0.8); --overlay: rgba(3, 6, 16, 0.78); --placeholder: #566a8c; }
+html[data-tema="dia"] { --modal-bg: rgba(250, 252, 255, 0.99); --input-bg: #ffffff; --overlay: rgba(16, 32, 63, 0.45); --placeholder: #7a8aa8; }
+html[data-tema="alba"], html[data-tema="ocaso"] { --modal-bg: rgba(42, 20, 38, 0.97); --input-bg: rgba(20, 8, 20, 0.7); --placeholder: #a08088; }
+.modal { background: var(--overlay); }
+.modal-content { background-color: var(--modal-bg); color: var(--text); }
+input, textarea { background: var(--input-bg); color: var(--text); }
+input::placeholder, textarea::placeholder { color: var(--placeholder); }
+html[data-tema="dia"] .modal-content h2 { text-shadow: none; }
+.sos-botones button, .sos-botones a { background: var(--input-bg); color: var(--text); font-weight: 600; font-size: 0.95rem; }
+.sos-botones .llamar { background: var(--rose); color: #fff; border-color: var(--rose); }
+.btn-flotante.sos { background-color: var(--rose); color: #fff; border-color: var(--rose); }

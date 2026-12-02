@@ -612,7 +612,7 @@ function fmtTiempo(ms) {
 function actualizarHUD() {
     const hud = document.getElementById("hud-ruta"), btn = document.getElementById("btn-grabar");
     hud.classList.toggle("hidden", !ruta);
-    btn.textContent = ruta ? "⏹️ Detener" : "⏺️ Grabar ruta";
+    btn.textContent = ruta ? "⏹️ Detener" : "⏺️ Grabar";
     if (!ruta) return;
     hud.textContent = `⏺ ${(ruta.dist / 1000).toFixed(2)} km · ${fmtTiempo(Date.now() - ruta.inicio)} · ↑${Math.round(ruta.subida)} m`;
 }
