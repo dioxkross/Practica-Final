@@ -345,3 +345,78 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .codigo-sync button:active { background: rgba(92, 242, 255, 0.14); }
 .btn-sync:disabled { opacity: 0.5; cursor: wait; }
+
+/* ==========================================================
+   ESCRITORIO (pantallas anchas con mouse)
+   El diseño de celular queda igual; esto solo se activa desde 900px.
+   ========================================================== */
+@media (min-width: 900px) {
+
+    /* Encabezado con más aire */
+    .app-header { padding-left: 40px; padding-right: 40px; }
+    .logo-area h1 { font-size: 1.4rem; }
+
+    /* ----- MAPA: los botones pasan a un panel compacto abajo a la izquierda ----- */
+    .controles-mapa {
+        left: 24px; bottom: 24px; width: 340px; padding: 0;
+    }
+    .leaflet-bottom { bottom: 0; }              /* la atribución ya no la tapan los botones */
+    .gps-panel { top: 24px; left: 24px; }
+    .map-controls-top { top: 24px; right: 24px; }
+
+    /* ----- BITÁCORA: cuadrícula de tarjetas centrada ----- */
+    .header-bitacora { padding: 14px max(40px, calc((100% - 1300px) / 2)); }
+
+    .lista-bitacora {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 22px;
+        align-content: start;
+        padding: 28px max(40px, calc((100% - 1300px) / 2)) 130px;
+    }
+    .lista-bitacora > p { grid-column: 1 / -1; }  /* mensaje "no hay puntos" ocupa todo el ancho */
+    .card-bitacora img { height: 190px; }
+
+    /* Barra de sincronización en una sola fila */
+    .sync-panel {
+        flex-direction: row; align-items: center; justify-content: space-between; gap: 24px;
+        padding: 14px max(40px, calc((100% - 1300px) / 2));
+    }
+    .sync-panel p { flex: 1; text-align: center; }
+    .btn-sync { padding: 14px 32px; white-space: nowrap; }
+
+    /* ----- MODAL: ventana centrada en vez de hoja inferior ----- */
+    .modal { align-items: center; justify-content: center; }
+    .modal-content {
+        width: min(520px, 92vw);
+        max-height: 90vh;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        border-top: 1px solid var(--ion);
+        box-shadow: 0 0 40px rgba(92, 242, 255, 0.2), 0 20px 60px rgba(0, 0, 0, 0.6);
+        padding: 22px 26px 24px;
+        animation: aparecer 0.22s ease;
+    }
+    .drag-handle { display: none; }               /* la barrita de arrastre es solo para celular */
+    .foto-preview { height: 200px; }
+
+    .toast { top: 28px; }
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Efectos al pasar el mouse: solo en dispositivos que tienen mouse */
+@media (hover: hover) {
+    .btn-flotante:hover { box-shadow: 0 0 22px rgba(92, 242, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.45); transform: translateY(-1px); }
+    .btn-flotante.primary:hover { box-shadow: 0 0 40px rgba(92, 242, 255, 0.7), 0 8px 24px rgba(0, 0, 0, 0.45); }
+    .btn-gps:hover { box-shadow: 0 0 26px rgba(92, 242, 255, 0.7), inset 0 0 12px rgba(92, 242, 255, 0.2); }
+    .btn-volver:hover, .codigo-sync button:hover { background: rgba(92, 242, 255, 0.12); }
+    .btn-sync:hover:not(:disabled) { background: rgba(139, 92, 255, 0.18); }
+    .btn-cancelar:hover { border-color: var(--text); color: var(--text); }
+    .btn-guardar:hover { box-shadow: 0 0 32px rgba(92, 242, 255, 0.65); }
+    .card-bitacora { transition: transform 0.15s, box-shadow 0.15s; }
+    .card-bitacora:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(92, 242, 255, 0.15); }
+}
